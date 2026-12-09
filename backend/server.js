@@ -1,5 +1,4 @@
-
-require("dotenv").config();
+﻿require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
@@ -95,6 +94,16 @@ app.use(helmet());
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: true }));
 
+// Ensure DB connection for serverless requests too
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
+
 // Home Route
 app.get("/", (req, res) => {
     res.status(200).json({
@@ -138,7 +147,6 @@ app.use((err, req, res, next) => {
     });
 });
 
-// Server
 const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
@@ -156,4 +164,8 @@ const startServer = async () => {
     }
 };
 
-startServer();
+if (require.main === module) {
+    startServer();
+}
+
+module.exports = app;
