@@ -86,7 +86,11 @@ export default function Login() {
             } else if (status === 429) {
                 setMsg("Too many attempts. Please wait 15 minutes.");
             } else {
-                setMsg(err.response?.data?.message || "Login failed");
+                setMsg(
+                    err.userMessage ||
+                    err.response?.data?.message ||
+                    "Login failed. Please check your credentials and try again."
+                );
             }
         } finally {
             setLoading(false);

@@ -5,6 +5,9 @@ const jwt = require("jsonwebtoken");
 const User = require("../model/User");
 const sendEmail = require("../utils/emailService");
 
+const isEmailConfigured = () =>
+    Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS);
+
 const generateToken = (user) => {
     return jwt.sign(
         {
@@ -82,6 +85,20 @@ const signup = async (req, res) => {
 
         let emailSent = true;
 
+        if (!isEmailConfigured()) {
+            // Local/dev setup: allow login without email delivery.
+            user.emailVerified = true;
+            user.emailVerificationTokenHash = undefined;
+            user.emailVerificationExpires = undefined;
+            await user.save();
+
+            return res.status(201).json({
+                success: true,
+                message: "Account created successfully. You can now login.",
+                emailSent: false
+            });
+        }
+
         try {
             await sendEmail({
                 to: user.email,
@@ -99,11 +116,19 @@ const signup = async (req, res) => {
             console.error("Verification email failed:", emailError.message);
         }
 
+        if (!emailSent) {
+            // Keep the account usable when email delivery fails.
+            user.emailVerified = true;
+            user.emailVerificationTokenHash = undefined;
+            user.emailVerificationExpires = undefined;
+            await user.save();
+        }
+
         return res.status(201).json({
             success: true,
             message: emailSent
                 ? "Account created. Please check your email to verify your account."
-                : "Account created, but verification email could not be sent. Please use resend verification.",
+                : "Account created. Email verification was skipped because the email service is unavailable, so you can login now.",
             emailSent
         });
 
@@ -172,10 +197,17 @@ const login = async (req, res) => {
         }
 
         if (!user.emailVerified) {
-            return res.status(403).json({
-                success: false,
-                message: "Please verify your email before logging in."
-            });
+            if (isEmailConfigured()) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Please verify your email before logging in."
+                });
+            }
+
+            // Local/dev setup without email service: auto-verify existing accounts.
+            user.emailVerified = true;
+            user.emailVerificationTokenHash = undefined;
+            user.emailVerificationExpires = undefined;
         }
 
         user.loginAttempts = 0;
@@ -245,6 +277,12 @@ const forgotPassword = async (req, res) => {
             });
         } catch (emailError) {
             console.error("Reset email failed:", emailError.message);
+            if (!isEmailConfigured()) {
+                return res.status(503).json({
+                    success: false,
+                    message: "Password reset email is not configured on the server. Please contact the administrator."
+                });
+            }
         }
 
         return res.status(200).json({
@@ -355,6 +393,18 @@ const resendVerification = async (req, res) => {
             return res.status(200).json({
                 success: true,
                 message: responseMessage
+            });
+        }
+
+        if (!isEmailConfigured()) {
+            user.emailVerified = true;
+            user.emailVerificationTokenHash = undefined;
+            user.emailVerificationExpires = undefined;
+            await user.save();
+
+            return res.status(200).json({
+                success: true,
+                message: "Email verification is not configured on this server. Your account is already marked as verified."
             });
         }
 

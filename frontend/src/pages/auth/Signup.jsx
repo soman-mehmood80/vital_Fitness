@@ -92,7 +92,7 @@ export default function Signup() {
             setSuccess(res.data.message);
             setShowVerifyNotice(true);
         } catch (err) {
-            setMsg(err.response?.data?.message || "Signup failed");
+            setMsg(err.userMessage || err.response?.data?.message || "Signup failed");
         } finally {
             setLoading(false);
         }

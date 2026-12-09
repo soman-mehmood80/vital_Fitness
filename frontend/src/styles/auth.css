@@ -1105,6 +1105,49 @@ h1, h2, h3, .brand, .brand-wordmark, .auth-card-premium h1, .auth-image-content 
 /* ============================================
    RESPONSIVE MEDIA QUERIES
    ============================================ */
+@media (max-width: 767px) {
+    .auth-container-split {
+        min-height: auto;
+    }
+
+    .auth-form-side {
+        padding: 24px 14px;
+        min-height: 100vh;
+        align-items: flex-start;
+    }
+
+    .auth-card-premium,
+    .auth-card {
+        padding: 24px 18px;
+        border-radius: 20px;
+        max-width: 100%;
+    }
+
+    .auth-card-premium h1,
+    .auth-card h1 {
+        font-size: 30px;
+    }
+
+    .auth-subtitle {
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    .input-wrapper input {
+        font-size: 16px; /* prevent iOS zoom */
+    }
+
+    .auth-links {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .auth-page {
+        padding: 16px 12px;
+        align-items: flex-start;
+    }
+}
+
 @media (min-width: 768px) {
     .auth-container-split {
         align-items: stretch;
@@ -1141,5 +1184,20 @@ h1, h2, h3, .brand, .brand-wordmark, .auth-card-premium h1, .auth-image-content 
         display: block;
         width: 50%;
         min-height: 100vh;
+    }
+}
+
+@media (min-width: 1280px) {
+    .auth-card-premium {
+        max-width: 460px;
+        padding: 44px 40px;
+    }
+
+    .auth-image-content {
+        padding: 40px;
+    }
+
+    .auth-image-content h2 {
+        font-size: 56px;
     }
 }
