@@ -48,9 +48,24 @@ const allowedOrigins = [
 ];
 
 // CORS Configuration
+const isAllowedOrigin = (origin) => {
+    if (!origin) return true;
+    if (allowedOrigins.includes(origin)) return true;
+
+    // Allow Vercel deployments/previews for this project.
+    try {
+        const { hostname, protocol } = new URL(origin);
+        if (protocol === "https:" && hostname.endsWith(".vercel.app")) return true;
+    } catch {
+        // ignore invalid origin
+    }
+
+    return false;
+};
+
 app.use(cors({
     origin: function (origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (isAllowedOrigin(origin)) {
             return callback(null, true);
         }
 

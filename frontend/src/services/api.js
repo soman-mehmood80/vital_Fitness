@@ -1,7 +1,8 @@
 import axios from "axios";
 import { getToken } from "../utils/auth";
 
-const BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const DEFAULT_DEV_API = "http://localhost:3000";
+const BASE = (import.meta.env.VITE_API_URL || "").trim() || DEFAULT_DEV_API;
 
 const API = axios.create({
     baseURL: BASE,
@@ -25,8 +26,18 @@ API.interceptors.response.use(
     (response) => response,
     (error) => {
         if (!error.response) {
+            const isProd = import.meta.env.PROD;
+            const isLocalApi = /localhost|127\.0\.0\.1/.test(BASE);
+            const pageHost = typeof window !== "undefined" ? window.location.hostname : "";
+            const pageIsLocal = /localhost|127\.0\.0\.1/.test(pageHost);
+
             error.isNetworkError = true;
-            error.userMessage = "Network error. Please check your internet connection.";
+            if (isProd && isLocalApi && !pageIsLocal) {
+                error.userMessage =
+                    "Cannot reach the backend API. Set VITE_API_URL in Vercel to your deployed backend URL and redeploy.";
+            } else {
+                error.userMessage = "Network error. Could not reach the server. Please try again.";
+            }
             return Promise.reject(error);
         }
 
